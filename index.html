@@ -121,7 +121,6 @@ footer{background:#103b29;color:white;text-align:center;padding:22px 12px;font-s
 </section>
 
 <main class="container">
-
 <section class="ad-section" id="postbank">
 <span class="ad-label">معرفی خدمات بانکی</span>
 <h2 class="ad-heading">خدمات بانکی کمارسفلی؛ همراه شما در امور بانکی</h2>
@@ -183,7 +182,6 @@ footer{background:#103b29;color:white;text-align:center;padding:22px 12px;font-s
 <div class="vip-soon">بزودی...</div>
 <p>امکانات ویژه و خدمات اختصاصی کمارسفلی به‌زودی در این بخش قرار می‌گیرند.</p>
 </section>
-
 </main>
 </div>
 
@@ -210,13 +208,11 @@ footer{background:#103b29;color:white;text-align:center;padding:22px 12px;font-s
 
 <!-- KOMAR AI -->
 <button id="komarAiLauncher" type="button">🤖 KOMAR AI</button>
-
 <section id="komarAiPanel">
 <div class="komar-head">
 <div><strong>🤖 KOMAR AI</strong><small>دستیار هوشمند کمارسفلی</small></div>
 <button class="komar-close" id="komarClose" type="button">×</button>
 </div>
-
 <div class="komar-controls">
 <label for="komarModel">مدل:</label>
 <select id="komarModel">
@@ -224,11 +220,9 @@ footer{background:#103b29;color:white;text-align:center;padding:22px 12px;font-s
 <option value="pro">Gemini Pro</option>
 </select>
 </div>
-
 <div id="komarMessages" aria-live="polite">
 <div class="komar-msg bot">سلام! من KOMAR AI هستم. چطور می‌توانم درباره کمارسفلی یا موضوعات دیگر کمکت کنم؟</div>
 </div>
-
 <form class="komar-input-area" id="komarForm">
 <textarea id="komarInput" placeholder="پیامت را بنویس..." rows="1" required></textarea>
 <button id="komarSend" type="submit">ارسال</button>
@@ -240,27 +234,24 @@ footer{background:#103b29;color:white;text-align:center;padding:22px 12px;font-s
 /* صفحه مقاله */
 const homePage=document.getElementById("homePage");
 const articlePage=document.getElementById("articlePage");
+
 function changePage(){
-if(location.hash==="#article-intro"){
-homePage.classList.add("hidden");
-articlePage.classList.add("active");
-window.scrollTo(0,0);
-}else{
-homePage.classList.remove("hidden");
-articlePage.classList.remove("active");
-}
+  if(location.hash==="#article-intro"){
+    homePage.classList.add("hidden");
+    articlePage.classList.add("active");
+    window.scrollTo(0,0);
+  }else{
+    homePage.classList.remove("hidden");
+    articlePage.classList.remove("active");
+  }
 }
 window.addEventListener("hashchange",changePage);
 changePage();
 
-/* =========================================
-   KOMAR AI - تنظیمات اتصال API
-   آدرس سرور امن را اینجا قرار بده.
-   کلید واقعی Gemini را در HTML نگذار.
-========================================= */
+/* آدرس سرور امن Cloudflare Worker */
 const KOMAR_API_ENDPOINT="https://round-sky-a114.masoomimahdi252.workers.dev/";
 
-/* پنجره چت */
+/* عناصر چت */
 const aiLauncher=document.getElementById("komarAiLauncher");
 const aiPanel=document.getElementById("komarAiPanel");
 const aiClose=document.getElementById("komarClose");
@@ -271,80 +262,72 @@ const aiMessages=document.getElementById("komarMessages");
 const aiModel=document.getElementById("komarModel");
 
 aiLauncher.addEventListener("click",()=>{
-aiPanel.classList.toggle("open");
-if(aiPanel.classList.contains("open"))aiInput.focus();
+  aiPanel.classList.toggle("open");
+  if(aiPanel.classList.contains("open"))aiInput.focus();
 });
 aiClose.addEventListener("click",()=>aiPanel.classList.remove("open"));
 
 function addKomarMessage(text,type){
-const message=document.createElement("div");
-message.className="komar-msg "+type;
-message.textContent=text;
-aiMessages.appendChild(message);
-aiMessages.scrollTop=aiMessages.scrollHeight;
-return message;
+  const messageElement=document.createElement("div");
+  messageElement.className="komar-msg "+type;
+  messageElement.textContent=text;
+  aiMessages.appendChild(messageElement);
+  aiMessages.scrollTop=aiMessages.scrollHeight;
+  return messageElement;
 }
 
 aiForm.addEventListener("submit",async(event)=>{
-event.preventDefault();
-const message=aiInput.value.trim();
-if(!message)return;
+  event.preventDefault();
 
-addKomarMessage(message,"user");
-aiInput.value="";
-aiSend.disabled=true;
-aiSend.textContent="...";
-const waiting=addKomarMessage("در حال دریافت پاسخ...","bot");
+  const message=aiInput.value.trim();
+  if(!message)return;
 
-try{
-const response = await fetch(KOMAR_API_ENDPOINT,{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({
-    message:message,
-    model:aiModel.value==="pro"?"gemini-2.5-pro":"gemini-2.5-flash"
-  })
-});
-  throw new Error("خطا در ارتباط با سرور");
-}
+  addKomarMessage(message,"user");
+  aiInput.value="";
+  aiSend.disabled=true;
+  aiSend.textContent="...";
+  const waiting=addKomarMessage("در حال دریافت پاسخ...","bot");
 
-const data=await response.json();
-waiting.remove();
+  try{
+    const response=await fetch(KOMAR_API_ENDPOINT,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        message:message,
+        model:aiModel.value==="pro"?"gemini-2.5-pro":"gemini-2.5-flash"
+      })
+    });
 
-const answer=data.reply||
-data.text||
-data.response||
-data.candidates?.[0]?.content?.parts?.map(part=>part.text||"").join("\n")||
-"پاسخی از سرور دریافت نشد.";
+    if(!response.ok){
+      throw new Error("سرور پاسخ‌گو نیست: "+response.status);
+    }
 
-addKomarMessage(answer,"bot");
+    const data=await response.json();
+    const answer=data.reply||
+      data.text||
+      data.response||
+      data.candidates?.[0]?.content?.parts?.map(part=>part.text||"").join("\n")||
+      "پاسخی از سرور دریافت نشد.";
 
-if(!response.ok){
-throw new Error("سرور پاسخ‌گو نیست. اتصال API هنوز راه‌اندازی نشده یا مشکلی دارد.");
-}
+    waiting.remove();
+    addKomarMessage(answer,"bot");
 
-const data=await response.json();
-waiting.remove();
-const answer=data.reply||data.text||data.response||data.candidates?.[0]?.content?.parts?.map(part=>part.text||"").join("\n")||"پاسخی از سرور دریافت نشد.";
-addKomarMessage(answer,"bot");
-
-}catch(error){
-waiting.remove();
-addKomarMessage("فعلاً اتصال KOMAR AI برقرار نشد. جزئیات: "+error.message,"error");
-}finally{
-aiSend.disabled=false;
-aiSend.textContent="ارسال";
-aiInput.focus();
-}
+  }catch(error){
+    waiting.remove();
+    addKomarMessage("فعلاً اتصال KOMAR AI برقرار نشد. جزئیات: "+error.message,"error");
+  }finally{
+    aiSend.disabled=false;
+    aiSend.textContent="ارسال";
+    aiInput.focus();
+  }
 });
 
 aiInput.addEventListener("keydown",(event)=>{
-if(event.key==="Enter"&&!event.shiftKey){
-event.preventDefault();
-aiForm.requestSubmit();
-}
+  if(event.key==="Enter"&&!event.shiftKey){
+    event.preventDefault();
+    aiForm.requestSubmit();
+  }
 });
 </script>
 </body>
-   </html>
-   
+</html>
