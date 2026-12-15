@@ -233,7 +233,7 @@ footer{background:#103b29;color:white;text-align:center;padding:22px 12px;font-s
 <textarea id="komarInput" placeholder="پیامت را بنویس..." rows="1" required></textarea>
 <button id="komarSend" type="submit">ارسال</button>
 </form>
-<div class="komar-footnote">برای پاسخ واقعی، اتصال امن سرور API لازم است.</div>
+<div class="komar-footnote">اتصال امن به هوش مصنوعی Gemini برقرار می‌شود.</div>
 </section>
 
 <script>
@@ -258,7 +258,7 @@ changePage();
    آدرس سرور امن را اینجا قرار بده.
    کلید واقعی Gemini را در HTML نگذار.
 ========================================= */
-const KOMAR_API_ENDPOINT="/api/chat";
+const KOMAR_API_ENDPOINT="https://round-sky-a114.masoomimahdi252.workers.dev/";
 
 /* پنجره چت */
 const aiLauncher=document.getElementById("komarAiLauncher");
@@ -297,12 +297,12 @@ aiSend.textContent="...";
 const waiting=addKomarMessage("در حال دریافت پاسخ...","bot");
 
 try{
-const response=await fetch(AQ.Ab8RN6KGg9V8AHm9ChYnPcd8NiRA9uG5U3798C1YkH8n10Ckbw,{
+const response=await fetch(KOMAR_API_ENDPOINT,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({
 message:message,
-model:aiModel.value
+model:aiModel.value==="pro"?"gemini-2.5-pro":"gemini-2.5-flash"
 })
 });
 
@@ -317,7 +317,7 @@ addKomarMessage(answer,"bot");
 
 }catch(error){
 waiting.remove();
-addKomarMessage("فعلاً اتصال KOMAR AI برقرار نشد. ابتدا سرور امن API را در آدرس /api/chat راه‌اندازی کن. جزئیات: "+error.message,"error");
+addKomarMessage("فعلاً اتصال KOMAR AI برقرار نشد. جزئیات: "+error.message,"error");
 }finally{
 aiSend.disabled=false;
 aiSend.textContent="ارسال";
