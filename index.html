@@ -299,8 +299,9 @@ aiForm.addEventListener("submit",async(event)=>{
     });
 
     if(!response.ok){
-      throw new Error("سرور پاسخ‌گو نیست: "+response.status);
-    }
+  const errorDetails = await response.text();
+  throw new Error("خطای سرور ("+response.status+"): "+errorDetails);
+}
 
     const data=await response.json();
     const answer=data.reply||
