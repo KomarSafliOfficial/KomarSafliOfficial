@@ -297,7 +297,7 @@ aiSend.textContent="...";
 const waiting=addKomarMessage("در حال دریافت پاسخ...","bot");
 
 try{
-const response=await fetch(KOMAR_API_ENDPOINT,{
+const KOMAR_API_ENDPOINT="https://round-sky-a114.masoomimahdi252.workers.dev/";
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({
@@ -312,7 +312,7 @@ throw new Error("سرور پاسخ‌گو نیست. اتصال API هنوز را
 
 const data=await response.json();
 waiting.remove();
-const answer=data.reply||data.text||data.response||"پاسخی از سرور دریافت نشد.";
+const answer=data.reply||data.text||data.response||data.candidates?.[0]?.content?.parts?.map(part=>part.text||"").join("\n")||"پاسخی از سرور دریافت نشد.";
 addKomarMessage(answer,"bot");
 
 }catch(error){
