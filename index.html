@@ -297,14 +297,29 @@ aiSend.textContent="...";
 const waiting=addKomarMessage("در حال دریافت پاسخ...","bot");
 
 try{
-const KOMAR_API_ENDPOINT="https://round-sky-a114.masoomimahdi252.workers.dev/";
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-message:message,
-model:aiModel.value==="pro"?"gemini-2.5-pro":"gemini-2.5-flash"
-})
+const response = await fetch(KOMAR_API_ENDPOINT,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+    message:message,
+    model:aiModel.value==="pro"?"gemini-2.5-pro":"gemini-2.5-flash"
+  })
 });
+
+if(!response.ok){
+  throw new Error("خطا در ارتباط با سرور");
+}
+
+const data=await response.json();
+waiting.remove();
+
+const answer=data.reply||
+data.text||
+data.response||
+data.candidates?.[0]?.content?.parts?.map(part=>part.text||"").join("\n")||
+"پاسخی از سرور دریافت نشد.";
+
+addKomarMessage(answer,"bot");
 
 if(!response.ok){
 throw new Error("سرور پاسخ‌گو نیست. اتصال API هنوز راه‌اندازی نشده یا مشکلی دارد.");
@@ -333,4 +348,5 @@ aiForm.requestSubmit();
 });
 </script>
 </body>
-</html>
+   </html>
+   
